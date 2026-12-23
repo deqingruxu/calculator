@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#a8e6ff">
+<meta name="theme-color" content="#eefaff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -22,29 +22,50 @@
     font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic UI", sans-serif;
     display: flex; align-items: center; justify-content: center;
     min-height: 100vh; padding: 16px 0;
+    /* 薄い水色の、澄んだ透明感のあるグラデーション */
     background:
-      radial-gradient(circle at 15% 20%, #ff6ec455 0, transparent 40%),
-      radial-gradient(circle at 85% 30%, #7873f555 0, transparent 45%),
-      radial-gradient(circle at 50% 95%, #c9a7ff55 0, transparent 45%),
-      linear-gradient(160deg, #a8e6ff, #6fcdf2 50%, #4fb3e8);
+      radial-gradient(60vmax 45vmax at 10% 5%, #ffffffe6, transparent 70%),
+      radial-gradient(55vmax 45vmax at 95% 20%, #e6f7ffcc, transparent 70%),
+      radial-gradient(60vmax 50vmax at 85% 100%, #c4ebfbb0, transparent 70%),
+      radial-gradient(60vmax 50vmax at 0% 100%, #b5e4f8, transparent 70%),
+      linear-gradient(165deg, #eefaff 0%, #d3f0fc 55%, #c3e8f8 100%);
     background-attachment: fixed;
     overflow-x: hidden; user-select: none; -webkit-user-select: none;
     color: #fff;
   }
-  .twinkle {
-    position: fixed; width: 3px; height: 3px; border-radius: 50%; background: #fff;
-    animation: tw 3s ease-in-out infinite; pointer-events: none;
+  /* ごく細かい粒子で、のっぺりしない紙のような質感に */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: .35; mix-blend-mode: soft-light;
   }
-  @keyframes tw { 0%,100% { opacity: .15; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.4); } }
+
+  /* 枯山水の砂紋のように、ゆっくり広がる輪 */
+  .ripples { position: fixed; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 0; }
+  .ripples i {
+    position: absolute; left: 50%; top: 50%;
+    width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax;
+    border-radius: 50%; border: 1.5px solid #8ccfee;
+    opacity: 0; transform: scale(.15);
+    animation: ripple 18s linear infinite;
+  }
+  .ripples i:nth-child(2) { animation-delay: -4.5s; }
+  .ripples i:nth-child(3) { animation-delay: -9s; }
+  .ripples i:nth-child(4) { animation-delay: -13.5s; }
+  @keyframes ripple {
+    0%   { transform: scale(.15); opacity: 0; }
+    15%  { opacity: .55; }
+    100% { transform: scale(1); opacity: 0; }
+  }
 
   .orb {
     position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
-    filter: blur(30px); opacity: .7; mix-blend-mode: screen;
+    filter: blur(60px); opacity: .55;
     animation: drift var(--t) ease-in-out infinite alternate;
   }
   @keyframes drift {
     from { transform: translate(0,0) scale(1); }
-    to   { transform: translate(var(--dx), var(--dy)) scale(1.25); }
+    to   { transform: translate(var(--dx), var(--dy)) scale(1.15); }
   }
   .calc {
     position: relative; z-index: 1;
@@ -53,11 +74,11 @@
     background: linear-gradient(145deg, #ffffff26, #ffffff06 50%, #ffffff14);
     border: 1.5px solid #ffffff55;
     backdrop-filter: blur(4px) saturate(1.4);
-    box-shadow: 0 20px 60px #0008, inset 0 0 40px #ffffff10, 0 0 40px #ff6ec433;
+    box-shadow: 0 30px 80px #2a5f9a33, 0 8px 24px #2a5f9a1f, inset 0 1px 0 #ffffffaa, inset 0 0 40px #ffffff18;
   }
   .title {
     text-align: center; font-weight: 800; font-size: 22px; letter-spacing: .35em; margin-bottom: 10px;
-    background: linear-gradient(90deg, #e8559c, #8a5cf0 50%, #3d8fe0);
+    background: linear-gradient(90deg, #f4a3c6, #e67aaa 50%, #f4a3c6);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 1px 1px #fff9);
   }
@@ -74,10 +95,10 @@
   }
   .display.flash { animation: dflash .6s ease-out; }
   @keyframes dflash {
-    0% { box-shadow: inset 0 0 40px #ffe36eaa, 0 0 30px #ffe36e; }
+    0% { box-shadow: inset 0 0 40px #ffc2dcaa, 0 0 30px #ffc2dc; }
     100% { box-shadow: inset 0 0 22px #ff6ec433, 0 0 0 #fff0; }
   }
-  .mode { position: absolute; top: 8px; left: 14px; font-size: 12px; font-weight: 800; color: #0b7f8f; letter-spacing: .1em; }
+  .mode { position: absolute; top: 8px; left: 14px; font-size: 12px; font-weight: 800; color: #d0609a; letter-spacing: .1em; }
   .expr {
     text-align: right; font-size: 20px; min-height: 30px; margin-top: 12px; color: #1d3f66;
     white-space: nowrap; overflow-x: auto; scrollbar-width: none; direction: ltr;
@@ -86,7 +107,7 @@
   .result {
     text-align: right; font-size: 36px; font-weight: 800; min-height: 46px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    background: linear-gradient(90deg, #ff3d9a, #9b3dff, #2f5cff);
+    background: linear-gradient(90deg, #f29ac0, #e06a9f);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 1px 1px #fffa);
   }
@@ -118,7 +139,8 @@
     position: absolute; left: 0; right: 0; transform: translateY(-50%);
     text-align: center; font-weight: 800; pointer-events: none;
     font-size: calc(var(--size) * .27);
-    text-shadow: 0 1px 2px var(--dark), 0 0 8px var(--dark), 0 0 2px #0005;
+    color: #fbb5d3;                                   /* 下のタブ（♥ 公式）と同じピンク */
+    text-shadow: 0 1px 1px #b8437c, 0 0 3px #c9508acc, 0 0 8px #d0609a88;  /* ローズの縁取りで水色の上でも読める */
     line-height: 1;
   }
   .btn.star .lbl { top: 55%; }
@@ -164,7 +186,7 @@
     background: linear-gradient(145deg, #ffffff40, #ffffff12 50%, #ffffff26);
     border: 1.5px solid #ffffff66;
     backdrop-filter: blur(4px) saturate(1.4);
-    box-shadow: 0 20px 60px #0003, inset 0 0 40px #ffffff18;
+    box-shadow: 0 30px 80px #2a5f9a33, 0 8px 24px #2a5f9a1f, inset 0 1px 0 #ffffffaa, inset 0 0 40px #ffffff18;
     color: #1d3f66;
   }
   @media (max-width: 960px) {
@@ -180,8 +202,8 @@
   .tab { flex: 1; padding: 9px 0; font-size: 15px; }
   .tab.active, .chip.on {
     color: #fff; text-shadow: 0 1px 3px #0004;
-    background: linear-gradient(120deg, #ff7ac3, #a67bff 55%, #5fb8ff);
-    box-shadow: 0 0 14px #ff7ac388;
+    background: linear-gradient(120deg, #ffd3e6, #fbb5d3 55%, #ffd9ea); color: #b8437c; text-shadow: none;
+    box-shadow: 0 0 14px #ffb3d488;
   }
   .tab:active, .chip:active { transform: scale(.94); }
   .chip { padding: 5px 11px; font-size: 12.5px; }
@@ -194,7 +216,7 @@
     scrollbar-width: thin; scrollbar-color: #ffffff99 transparent;
   }
   .hidden { display: none !important; }
-  .group { font-size: 13px; font-weight: 800; margin: 12px 4px 6px; color: #3b4fc4; letter-spacing: .08em; }
+  .group { font-size: 13px; font-weight: 800; margin: 12px 4px 6px; color: #d0609a; letter-spacing: .08em; }
   .group:first-child { margin-top: 0; }
 
   .fcard {
@@ -209,7 +231,7 @@
     padding: 9px 12px; cursor: pointer;
   }
   .fname { font-weight: 800; font-size: 13.5px; }
-  .fexpr { font-size: 14px; color: #6b2fbf; font-weight: 800; white-space: nowrap; }
+  .fexpr { font-size: 14px; color: #c9508a; font-weight: 800; white-space: nowrap; }
   .fbody { display: none; padding: 0 12px 11px; }
   .fcard.open .fbody { display: block; }
   .fvars { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; }
@@ -220,12 +242,12 @@
     padding: 5px 8px; outline: none;
   }
   .fin { width: 78px; }
-  .fin:focus, .uin:focus, .usel:focus { box-shadow: 0 0 10px #a67bffaa; border-color: #fff; }
+  .fin:focus, .uin:focus, .usel:focus { box-shadow: 0 0 10px #ffb3d4cc; border-color: #fff; }
   .fres { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
   .fres .chip { font-size: 13.5px; }
   .fnote { font-size: 11.5px; color: #1d3f66aa; margin-top: 6px; }
   .ident { font-size: 13px; line-height: 1.9; padding: 8px 12px; border-radius: 16px; background: #ffffff40; border: 1px solid #ffffff88; }
-  .ident b { color: #6b2fbf; }
+  .ident b { color: #c9508a; }
   .consts { display: flex; flex-wrap: wrap; gap: 6px; }
 
   .ucats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
@@ -241,9 +263,9 @@
   }
   .urow2:hover { background: #ffffff80; box-shadow: 0 0 12px #fff; }
   .urow2:active { transform: scale(.97); }
-  .urow2.self { background: linear-gradient(120deg, #ff7ac355, #a67bff44, #5fb8ff55); }
+  .urow2.self { background: linear-gradient(120deg, #ffd6e8cc, #ffe6f1cc); }
   .urow2 .uv { font-weight: 800; font-size: 15px; word-break: break-all; }
-  .urow2 .uu { font-size: 12.5px; white-space: nowrap; color: #3b4fc4; font-weight: 800; }
+  .urow2 .uu { font-size: 12.5px; white-space: nowrap; color: #d0609a; font-weight: 800; }
   .note { font-size: 11.5px; color: #1d3f66aa; margin-top: 10px; text-align: center; line-height: 1.7; }
 
   /* 履歴 */
@@ -258,7 +280,7 @@
   .hrow:active { transform: scale(.98); }
   .htxt { flex: 1; min-width: 0; text-align: right; }
   .he { font-size: 12.5px; color: #1d3f66bb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hr { font-size: 16px; font-weight: 800; color: #6b2fbf; word-break: break-all; }
+  .hr { font-size: 16px; font-weight: 800; color: #c9508a; word-break: break-all; }
   .hrow .chip { flex: none; font-size: 11.5px; padding: 4px 9px; }
 
   /* コピー通知 */
@@ -267,7 +289,7 @@
     position: fixed; left: 50%; bottom: 28px; z-index: 200; pointer-events: none;
     transform: translate(-50%, 20px); opacity: 0;
     padding: 9px 18px; border-radius: 999px; font-weight: 800; font-size: 14px; color: #fff;
-    background: linear-gradient(120deg, #e8559ccc, #8a5cf0cc, #3d8fe0cc);
+    background: linear-gradient(120deg, #f6a5c9ee, #ee88b6ee);
     box-shadow: 0 6px 20px #0003; backdrop-filter: blur(6px);
   }
   .toast.show { animation: toast 1.8s ease forwards; }
@@ -283,7 +305,7 @@
     /* タップ後にホバー状態が残って光りっぱなしにならないように */
     .btn:hover svg { filter: drop-shadow(0 0 6px var(--cs)); transform: none; }
     .chip:hover, .tab:hover { box-shadow: none; }
-    .tab.active:hover, .chip.on:hover { box-shadow: 0 0 14px #ff7ac388; }
+    .tab.active:hover, .chip.on:hover { box-shadow: 0 0 14px #ffb3d488; }
     .urow2:hover, .hrow:hover { background: #ffffff40; box-shadow: none; }
     .pc-only { display: none; }
     .touch-only { display: inline; }
@@ -309,7 +331,8 @@
 
   /* 動きを減らす設定の人には、光るだけの控えめな演出に */
   @media (prefers-reduced-motion: reduce) {
-    .orb, .twinkle { animation: none; }
+    .orb { animation: none; }
+    .ripples { display: none; }
     .btn.glow svg { animation-duration: .3s; }
     .ring { display: none; }
   }
@@ -409,14 +432,14 @@ function keyRole(k) {
   if (/^(sin|cos|tan)/.test(k.l)) return 'trig';
   return 'fn';
 }
-const THEME_HUES = [335, 282, 232, 200, 168, 42];
+const THEME_HUES = [200, 190, 212, 180, 205];
 
 // ===================== ボタン生成 =====================
 const keysEl = document.getElementById('keys');
 const buttons = [];
 KEYS.forEach((row, r) => row.forEach((k, c) => {
   const isStar = (r + c) % 2 === 0;              // 市松模様で星と丸を交互に
-  const { h: hue, h2, s } = PALETTE[keyRole(k)];   // 役割ごとに色分け
+  const { h: hue, h2, s } = PALETTE.num;           // すべて 7・8・9 と同じアイスブルーで統一
   const glowC = `hsl(${hue},${s}%,72%)`, dark = `hsl(${hue},55%,30%)`;
   const id = 'g' + r + '_' + c;
   const path = isStar ? STAR : CIRCLE;
@@ -466,29 +489,25 @@ KEYS.forEach((row, r) => row.forEach((k, c) => {
 }));
 
 // ===================== 透けて見える光の玉 =====================
-[[330, 12, 18, 260], [258, 78, 22, 300], [195, 20, 70, 240], [320, 85, 75, 280], [270, 45, 45, 220]].forEach(([h, x, y, s], i) => {
+// 数を3つにしぼり、大きく淡く、ゆっくり漂わせる
+[['#ffffff', 18, 22, 420], ['#a8def7', 82, 30, 460], ['#ffffff', 60, 88, 520]].forEach(([col, x, y, s], i) => {
   const o = document.createElement('div');
   o.className = 'orb';
   Object.assign(o.style, {
     left: `calc(${x}vw - ${s / 2}px)`, top: `calc(${y}vh - ${s / 2}px)`, width: s + 'px', height: s + 'px',
-    background: `radial-gradient(circle, hsl(${h},100%,70%), hsl(${h},100%,60%,0) 70%)`,
+    background: `radial-gradient(circle, ${col}, transparent 68%)`,
   });
-  o.style.setProperty('--t', (9 + i * 2) + 's');
-  o.style.setProperty('--dx', (i % 2 ? -1 : 1) * (60 + i * 20) + 'px');
-  o.style.setProperty('--dy', (i % 3 ? 1 : -1) * (50 + i * 15) + 'px');
+  o.style.setProperty('--t', (22 + i * 6) + 's');
+  o.style.setProperty('--dx', (i % 2 ? -1 : 1) * 80 + 'px');
+  o.style.setProperty('--dy', (i % 2 ? 1 : -1) * 60 + 'px');
   document.body.prepend(o);
 });
 
-// ===================== 背景のきらめき =====================
-for (let i = 0; i < 50; i++) {
-  const s = document.createElement('div');
-  s.className = 'twinkle';
-  s.style.left = Math.random() * 100 + 'vw';
-  s.style.top = Math.random() * 100 + 'vh';
-  s.style.animationDelay = (Math.random() * 3) + 's';
-  s.style.animationDuration = (2 + Math.random() * 3) + 's';
-  document.body.appendChild(s);
-}
+// ===================== 砂紋の輪 =====================
+const ripples = document.createElement('div');
+ripples.className = 'ripples';
+ripples.innerHTML = '<i></i><i></i><i></i><i></i>';
+document.body.prepend(ripples);
 
 // ===================== 状態 =====================
 let pieces = [];       // {v: 内部表現, d: 表示}

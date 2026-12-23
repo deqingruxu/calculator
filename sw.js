@@ -1,7 +1,7 @@
 // ZEN 電卓のオフライン対応。
 // 一度開けば、電波がなくても使えるようにファイルを端末に保存しておく。
 // 中身を更新したら VERSION の数字を上げると、スマホ側も新しい版に入れ替わる。
-const VERSION = 'zen-v1';
+const VERSION = 'zen-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
