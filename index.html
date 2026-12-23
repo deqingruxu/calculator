@@ -139,8 +139,8 @@
     position: absolute; left: 0; right: 0; transform: translateY(-50%);
     text-align: center; font-weight: 800; pointer-events: none;
     font-size: calc(var(--size) * .27);
-    color: #fbb5d3;                                   /* 下のタブ（♥ 公式）と同じピンク */
-    text-shadow: 0 1px 1px #b8437c, 0 0 3px #c9508acc, 0 0 8px #d0609a88;  /* ローズの縁取りで水色の上でも読める */
+    color: var(--lc, #2b5f8e);                        /* 役割ごとの文字色（ボタン生成で設定） */
+    text-shadow: var(--ls, none);
     line-height: 1;
   }
   .btn.star .lbl { top: 55%; }
@@ -412,24 +412,20 @@ const STAR = starPath();
 const CIRCLE = 'M5 50 A45 45 0 1 1 95 50 A45 45 0 1 1 5 50Z';
 
 // ===================== 配色 =====================
-// 水色の空に合う「コットンキャンディ」配色。色数をしぼり、役割で塗り分ける
+// 水色とピンクの2色だけで、役割ごとに4グループに塗り分ける。
+// 文字はボタンの色とはっきり明るさが違う色にして読みやすくする。
+//   h/h2: 色相  s: 彩度  l: 明るさの調整  txt: 文字色  sh: 文字の縁取り
+const LIGHT_EDGE = '0 1px 0 #ffffffd9, 0 0 5px #ffffffb3';
 const PALETTE = {
-  num: { h: 200, h2: 215, s: 75 },   // 数字：アイスブルー
-  op:  { h: 232, h2: 250, s: 85 },   // 四則演算：ペリウィンクル
-  trig:{ h: 335, h2: 315, s: 85 },   // 三角関数：ローズピンク
-  fn:  { h: 282, h2: 300, s: 75 },   // べき・対数など：ライラック
-  cst: { h: 168, h2: 185, s: 65 },   // 定数・かっこ・モード：ミント
-  clr: { h: 6,   h2: 350, s: 90 },   // AC・⌫：コーラル
-  eq:  { h: 42,  h2: 28,  s: 100 },  // ＝：ハニーゴールド（差し色）
+  num: { h: 200, h2: 206, s: 60, l: 8,  txt: '#2b5f8e', sh: LIGHT_EDGE },                          // 数字：白っぽい氷色＋紺の文字
+  op:  { h: 204, h2: 216, s: 82, l: -6, txt: '#ffffff', sh: '0 1px 2px #1d5a8c, 0 0 5px #2a77b0b3' }, // 演算・かっこ・定数：水色＋白の文字
+  fn:  { h: 335, h2: 322, s: 88, l: 3,  txt: '#ad3a72', sh: LIGHT_EDGE },                          // 関数：薄ピンク＋ローズの文字
+  act: { h: 338, h2: 326, s: 90, l: -9, txt: '#ffffff', sh: '0 1px 2px #a3336a, 0 0 5px #c2457fb3' }, // ＝・AC・⌫：濃いピンク＋白の文字
 };
 function keyRole(k) {
-  if (k.a === 'eq') return 'eq';
-  if (k.a === 'clear' || k.a === 'back') return 'clr';
-  if (k.a === 'mode') return 'cst';
+  if (k.a === 'eq' || k.a === 'clear' || k.a === 'back') return 'act';
   if (/^[0-9.]$/.test(k.l)) return 'num';
-  if ('÷×−+'.includes(k.l)) return 'op';
-  if (['π', 'e', 'Ans', '(', ')'].includes(k.l)) return 'cst';
-  if (/^(sin|cos|tan)/.test(k.l)) return 'trig';
+  if (k.a === 'mode' || '÷×−+()'.includes(k.l) || ['π', 'e', 'Ans'].includes(k.l)) return 'op';
   return 'fn';
 }
 const THEME_HUES = [200, 190, 212, 180, 205];
@@ -439,7 +435,10 @@ const keysEl = document.getElementById('keys');
 const buttons = [];
 KEYS.forEach((row, r) => row.forEach((k, c) => {
   const isStar = (r + c) % 2 === 0;              // 市松模様で星と丸を交互に
-  const { h: hue, h2, s } = PALETTE.num;           // すべて 7・8・9 と同じアイスブルーで統一
+  const pal = PALETTE[keyRole(k)];                  // 役割ごとの色
+  const { h: hue, h2, s, l } = pal;
+  const L = n => Math.max(30, Math.min(97, n + l));        // 明るさを役割に合わせて調整
+  const A = n => Math.min(1, n * (l < 0 ? 1.45 : 1)).toFixed(2); // 色の濃いグループは透けすぎないように
   const glowC = `hsl(${hue},${s}%,72%)`, dark = `hsl(${hue},55%,30%)`;
   const id = 'g' + r + '_' + c;
   const path = isStar ? STAR : CIRCLE;
@@ -451,24 +450,26 @@ KEYS.forEach((row, r) => row.forEach((k, c) => {
   b.style.setProperty('--c', glowC);
   b.style.setProperty('--cs', `hsla(${hue},${s}%,70%,.45)`);
   b.style.setProperty('--dark', dark);
+  b.style.setProperty('--lc', pal.txt);
+  b.style.setProperty('--ls', pal.sh);
   b.style.setProperty('--rot', isStar ? '36deg' : '0deg');
   const lenCls = k.l.length >= 5 ? 'xs' : k.l.length >= 3 ? 's' : '';
   b.innerHTML = `
     <svg viewBox="0 0 100 100" aria-hidden="true">
       <defs>
         <linearGradient id="${id}" x1="0" y1="0" x2="0.35" y2="1">
-          <stop offset="0" stop-color="hsl(${hue},${s}%,88%)" stop-opacity=".6"/>
-          <stop offset=".55" stop-color="hsl(${hue},${s}%,74%)" stop-opacity=".32"/>
-          <stop offset="1" stop-color="hsl(${h2},${s}%,68%)" stop-opacity=".55"/>
+          <stop offset="0" stop-color="hsl(${hue},${s}%,${L(88)}%)" stop-opacity="${A(.6)}"/>
+          <stop offset=".55" stop-color="hsl(${hue},${s}%,${L(74)}%)" stop-opacity="${A(.32)}"/>
+          <stop offset="1" stop-color="hsl(${h2},${s}%,${L(68)}%)" stop-opacity="${A(.55)}"/>
         </linearGradient>
         <radialGradient id="${id}b" cx=".5" cy=".9" r=".55">
-          <stop offset="0" stop-color="hsl(${h2},${s}%,90%)" stop-opacity=".75"/>
-          <stop offset="1" stop-color="hsl(${h2},${s}%,72%)" stop-opacity="0"/>
+          <stop offset="0" stop-color="hsl(${h2},${s}%,${L(90)}%)" stop-opacity=".75"/>
+          <stop offset="1" stop-color="hsl(${h2},${s}%,${L(72)}%)" stop-opacity="0"/>
         </radialGradient>
         <linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
-          <stop offset=".5" stop-color="hsl(${hue},${s}%,88%)" stop-opacity=".55"/>
-          <stop offset="1" stop-color="hsl(${h2},${s}%,82%)" stop-opacity=".9"/>
+          <stop offset=".5" stop-color="hsl(${hue},${s}%,${L(88)}%)" stop-opacity=".55"/>
+          <stop offset="1" stop-color="hsl(${h2},${s}%,${L(82)}%)" stop-opacity=".9"/>
         </linearGradient>
         <linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#fff" stop-opacity=".7"/>
