@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a8e6ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ZEN">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>✦ ZEN ✦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  :root { --size: min(70px, 14.5vw); --gap: min(8px, 1.6vw); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic UI", sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 16px 0;
+    background:
+      radial-gradient(circle at 15% 20%, #ff6ec455 0, transparent 40%),
+      radial-gradient(circle at 85% 30%, #7873f555 0, transparent 45%),
+      radial-gradient(circle at 50% 95%, #c9a7ff55 0, transparent 45%),
+      linear-gradient(160deg, #a8e6ff, #6fcdf2 50%, #4fb3e8);
+    background-attachment: fixed;
+    overflow-x: hidden; user-select: none; -webkit-user-select: none;
+    color: #fff;
+  }
+  .twinkle {
+    position: fixed; width: 3px; height: 3px; border-radius: 50%; background: #fff;
+    animation: tw 3s ease-in-out infinite; pointer-events: none;
+  }
+  @keyframes tw { 0%,100% { opacity: .15; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.4); } }
+
+  .orb {
+    position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+    filter: blur(30px); opacity: .7; mix-blend-mode: screen;
+    animation: drift var(--t) ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: translate(0,0) scale(1); }
+    to   { transform: translate(var(--dx), var(--dy)) scale(1.25); }
+  }
+  .calc {
+    position: relative; z-index: 1;
+    padding: 20px 18px 22px;
+    border-radius: 34px;
+    background: linear-gradient(145deg, #ffffff26, #ffffff06 50%, #ffffff14);
+    border: 1.5px solid #ffffff55;
+    backdrop-filter: blur(4px) saturate(1.4);
+    box-shadow: 0 20px 60px #0008, inset 0 0 40px #ffffff10, 0 0 40px #ff6ec433;
+  }
+  .title {
+    text-align: center; font-weight: 800; font-size: 22px; letter-spacing: .35em; margin-bottom: 10px;
+    background: linear-gradient(90deg, #e8559c, #8a5cf0 50%, #3d8fe0);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 1px 1px #fff9);
+  }
+  .display {
+    position: relative;
+    border-radius: 20px; padding: 10px 16px 12px; margin-bottom: 16px;
+    background: linear-gradient(160deg, #ffffff88, #ffffff44 45%, #ffffff30);
+    border: 1.5px solid #ffffff66;
+    backdrop-filter: blur(6px);
+    box-shadow: inset 0 0 22px #ff6ec433, 0 0 0 #fff0;
+    min-height: 108px;
+    transition: box-shadow .3s;
+    overflow: hidden;
+  }
+  .display.flash { animation: dflash .6s ease-out; }
+  @keyframes dflash {
+    0% { box-shadow: inset 0 0 40px #ffe36eaa, 0 0 30px #ffe36e; }
+    100% { box-shadow: inset 0 0 22px #ff6ec433, 0 0 0 #fff0; }
+  }
+  .mode { position: absolute; top: 8px; left: 14px; font-size: 12px; font-weight: 800; color: #0b7f8f; letter-spacing: .1em; }
+  .expr {
+    text-align: right; font-size: 20px; min-height: 30px; margin-top: 12px; color: #1d3f66;
+    white-space: nowrap; overflow-x: auto; scrollbar-width: none; direction: ltr;
+  }
+  .expr::-webkit-scrollbar { display: none; }
+  .result {
+    text-align: right; font-size: 36px; font-weight: 800; min-height: 46px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    background: linear-gradient(90deg, #ff3d9a, #9b3dff, #2f5cff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 1px 1px #fffa);
+  }
+  .result.preview { opacity: .6; font-size: 26px; }
+  .result.pop { animation: pop .45s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(6, var(--size));
+    grid-auto-rows: var(--size);
+    gap: var(--gap);
+  }
+  .btn {
+    position: relative; width: var(--size); height: var(--size);
+    border: none; background: none; cursor: pointer; color: #fff;
+    font-family: inherit; -webkit-tap-highlight-color: transparent;
+    transition: transform .12s cubic-bezier(.3,1.8,.5,1);
+    outline: none;
+  }
+  .btn svg {
+    position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+    filter: drop-shadow(0 0 6px var(--cs));
+    transition: filter .25s, transform .25s;
+  }
+  .btn:hover svg { filter: drop-shadow(0 0 10px var(--c)); transform: scale(1.06); }
+  .btn:active, .btn.down { transform: scale(.86); }
+  .btn .lbl {
+    position: absolute; left: 0; right: 0; transform: translateY(-50%);
+    text-align: center; font-weight: 800; pointer-events: none;
+    font-size: calc(var(--size) * .27);
+    text-shadow: 0 1px 2px var(--dark), 0 0 8px var(--dark), 0 0 2px #0005;
+    line-height: 1;
+  }
+  .btn.star .lbl { top: 55%; }
+  .btn.circle .lbl { top: 50%; }
+  .btn .lbl.s { font-size: calc(var(--size) * .2); }
+  .btn .lbl.xs { font-size: calc(var(--size) * .17); }
+
+  .btn.glow svg { animation: glow .7s ease-out; }
+  @keyframes glow {
+    0%   { filter: brightness(2) drop-shadow(0 0 4px #fff) drop-shadow(0 0 14px var(--c)) drop-shadow(0 0 28px var(--c)); transform: scale(1.18) rotate(var(--rot, 0deg)); }
+    60%  { filter: brightness(1.3) drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 20px var(--c)); }
+    100% { filter: drop-shadow(0 0 6px var(--cs)); transform: scale(1); }
+  }
+  .ring {
+    position: absolute; left: 50%; top: 50%; width: 100%; height: 100%;
+    border-radius: 50%; border: 3px solid var(--c);
+    transform: translate(-50%,-50%) scale(.4); opacity: 1; pointer-events: none;
+    animation: ring .6s ease-out forwards;
+    box-shadow: 0 0 12px var(--c);
+  }
+  @keyframes ring { to { transform: translate(-50%,-50%) scale(1.8); opacity: 0; } }
+
+  .fly, .spark {
+    position: fixed; left: 0; top: 0; pointer-events: none; z-index: 100;
+    font-weight: 800; white-space: nowrap; will-change: transform, opacity;
+  }
+  .fly { font-size: 30px; text-shadow: 0 0 8px currentColor, 0 0 18px currentColor; }
+  .spark { font-size: 14px; text-shadow: 0 0 6px currentColor; }
+  .hint { text-align: center; font-size: 11px; color: #1d4f7acc; margin-top: 12px; }
+
+  /* ===== 公式・単位換算の参照欄 ===== */
+  .wrap {
+    position: relative; z-index: 1;
+    display: flex; gap: 22px; align-items: stretch; justify-content: center; flex-wrap: wrap;
+    padding: 0 10px;
+  }
+  .ref {
+    width: min(380px, 94vw);
+    contain: size;                       /* 高さは電卓に合わせ、中身はスクロール */
+    display: flex; flex-direction: column;
+    padding: 18px 16px;
+    border-radius: 34px;
+    background: linear-gradient(145deg, #ffffff40, #ffffff12 50%, #ffffff26);
+    border: 1.5px solid #ffffff66;
+    backdrop-filter: blur(4px) saturate(1.4);
+    box-shadow: 0 20px 60px #0003, inset 0 0 40px #ffffff18;
+    color: #1d3f66;
+  }
+  @media (max-width: 960px) {
+    .ref { contain: none; }
+    .ref .ref-body { flex: none; max-height: 70vh; }
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab, .chip {
+    font-family: inherit; font-weight: 800; cursor: pointer; border: 1.5px solid #ffffffaa;
+    color: #1d3f66; background: #ffffff44; border-radius: 999px;
+    transition: transform .12s, box-shadow .25s, background .25s;
+  }
+  .tab { flex: 1; padding: 9px 0; font-size: 15px; }
+  .tab.active, .chip.on {
+    color: #fff; text-shadow: 0 1px 3px #0004;
+    background: linear-gradient(120deg, #ff7ac3, #a67bff 55%, #5fb8ff);
+    box-shadow: 0 0 14px #ff7ac388;
+  }
+  .tab:active, .chip:active { transform: scale(.94); }
+  .chip { padding: 5px 11px; font-size: 12.5px; }
+  .chip:hover, .tab:hover { box-shadow: 0 0 12px #ffffffcc; }
+  .chip.ghost { align-self: flex-start; margin: 2px 0 10px; }
+
+  .ref-body {
+    flex: 1 1 0; min-height: 0; overflow-y: auto; padding-right: 4px;
+    display: flex; flex-direction: column;
+    scrollbar-width: thin; scrollbar-color: #ffffff99 transparent;
+  }
+  .hidden { display: none !important; }
+  .group { font-size: 13px; font-weight: 800; margin: 12px 4px 6px; color: #3b4fc4; letter-spacing: .08em; }
+  .group:first-child { margin-top: 0; }
+
+  .fcard {
+    border-radius: 16px; margin-bottom: 7px;
+    background: linear-gradient(160deg, #ffffff70, #ffffff30);
+    border: 1px solid #ffffffaa;
+    transition: box-shadow .25s;
+  }
+  .fcard.open { box-shadow: 0 0 16px #ffffffbb, inset 0 0 12px #ff9ad533; }
+  .fhead {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    padding: 9px 12px; cursor: pointer;
+  }
+  .fname { font-weight: 800; font-size: 13.5px; }
+  .fexpr { font-size: 14px; color: #6b2fbf; font-weight: 800; white-space: nowrap; }
+  .fbody { display: none; padding: 0 12px 11px; }
+  .fcard.open .fbody { display: block; }
+  .fvars { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; }
+  .fvars label { display: flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 800; }
+  .fin, .uin, .usel {
+    font-family: inherit; font-size: 14px; color: #1d3f66;
+    border: 1.5px solid #ffffffcc; border-radius: 10px; background: #ffffff99;
+    padding: 5px 8px; outline: none;
+  }
+  .fin { width: 78px; }
+  .fin:focus, .uin:focus, .usel:focus { box-shadow: 0 0 10px #a67bffaa; border-color: #fff; }
+  .fres { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+  .fres .chip { font-size: 13.5px; }
+  .fnote { font-size: 11.5px; color: #1d3f66aa; margin-top: 6px; }
+  .ident { font-size: 13px; line-height: 1.9; padding: 8px 12px; border-radius: 16px; background: #ffffff40; border: 1px solid #ffffff88; }
+  .ident b { color: #6b2fbf; }
+  .consts { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .ucats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .urow { display: flex; gap: 8px; margin-bottom: 8px; }
+  .uin { flex: 1; min-width: 0; font-size: 18px; font-weight: 800; }
+  .usel { max-width: 48%; }
+  .utable { display: flex; flex-direction: column; gap: 5px; }
+  .urow2 {
+    display: flex; justify-content: space-between; gap: 10px; align-items: baseline;
+    padding: 7px 12px; border-radius: 12px; cursor: pointer;
+    background: #ffffff40; border: 1px solid #ffffff88;
+    transition: background .2s, box-shadow .2s, transform .12s;
+  }
+  .urow2:hover { background: #ffffff80; box-shadow: 0 0 12px #fff; }
+  .urow2:active { transform: scale(.97); }
+  .urow2.self { background: linear-gradient(120deg, #ff7ac355, #a67bff44, #5fb8ff55); }
+  .urow2 .uv { font-weight: 800; font-size: 15px; word-break: break-all; }
+  .urow2 .uu { font-size: 12.5px; white-space: nowrap; color: #3b4fc4; font-weight: 800; }
+  .note { font-size: 11.5px; color: #1d3f66aa; margin-top: 10px; text-align: center; line-height: 1.7; }
+
+  /* 履歴 */
+  .hlist { display: flex; flex-direction: column; gap: 6px; }
+  .hrow {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px 8px 12px; border-radius: 14px; cursor: pointer;
+    background: #ffffff40; border: 1px solid #ffffff88;
+    transition: background .2s, box-shadow .2s, transform .12s;
+  }
+  .hrow:hover { background: #ffffff80; box-shadow: 0 0 12px #fff; }
+  .hrow:active { transform: scale(.98); }
+  .htxt { flex: 1; min-width: 0; text-align: right; }
+  .he { font-size: 12.5px; color: #1d3f66bb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hr { font-size: 16px; font-weight: 800; color: #6b2fbf; word-break: break-all; }
+  .hrow .chip { flex: none; font-size: 11.5px; padding: 4px 9px; }
+
+  /* コピー通知 */
+  .result { cursor: copy; }
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; z-index: 200; pointer-events: none;
+    transform: translate(-50%, 20px); opacity: 0;
+    padding: 9px 18px; border-radius: 999px; font-weight: 800; font-size: 14px; color: #fff;
+    background: linear-gradient(120deg, #e8559ccc, #8a5cf0cc, #3d8fe0cc);
+    box-shadow: 0 6px 20px #0003; backdrop-filter: blur(6px);
+  }
+  .toast.show { animation: toast 1.8s ease forwards; }
+  @keyframes toast {
+    0% { opacity: 0; transform: translate(-50%, 20px); }
+    12%, 80% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, -10px); }
+  }
+
+  /* ===== スマホ向け ===== */
+  .touch-only { display: none; }
+  @media (hover: none) {
+    /* タップ後にホバー状態が残って光りっぱなしにならないように */
+    .btn:hover svg { filter: drop-shadow(0 0 6px var(--cs)); transform: none; }
+    .chip:hover, .tab:hover { box-shadow: none; }
+    .tab.active:hover, .chip.on:hover { box-shadow: 0 0 14px #ff7ac388; }
+    .urow2:hover, .hrow:hover { background: #ffffff40; box-shadow: none; }
+    .pc-only { display: none; }
+    .touch-only { display: inline; }
+  }
+  @media (max-width: 520px) {
+    :root { --size: min(70px, calc((100vw - 66px) / 6)); --gap: min(8px, 1.3vw); }
+    body {
+      padding: max(10px, env(safe-area-inset-top)) 0 max(14px, env(safe-area-inset-bottom));
+      align-items: flex-start;
+    }
+    .wrap { padding: 0 max(6px, env(safe-area-inset-left)); gap: 14px; }
+    .calc { padding: 14px 10px 14px; border-radius: 28px; }
+    .ref { padding: 14px 12px; border-radius: 28px; width: calc(100vw - 12px); }
+    .display { margin-bottom: 12px; }
+    .result { font-size: 32px; }
+    /* 入力欄は16px以上にしないと、iPhoneでタップ時に画面が拡大される */
+    .fin, .uin, .usel { font-size: 16px; }
+    .tab { font-size: 14px; }
+  }
+
+  /* スマホで連打しても拡大されないように */
+  .btn, .chip, .tab, .hrow, .urow2 { touch-action: manipulation; }
+
+  /* 動きを減らす設定の人には、光るだけの控えめな演出に */
+  @media (prefers-reduced-motion: reduce) {
+    .orb, .twinkle { animation: none; }
+    .btn.glow svg { animation-duration: .3s; }
+    .ring { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="calc">
+  <div class="title">✦ ZEN ✦</div>
+  <div class="display" id="display">
+    <div class="mode" id="mode">DEG</div>
+    <div class="expr" id="expr"></div>
+    <div class="result" id="result">0</div>
+  </div>
+  <div class="keys" id="keys"></div>
+  <div class="hint"><span class="pc-only">キーボード入力OK（Enter = 計算 / Esc = クリア）・答えをクリックでコピー</span><span class="touch-only">答えをタップするとコピーできます</span></div>
+</div>
+
+<aside class="ref">
+  <div class="tabs">
+    <button class="tab active" data-tab="formula">♥ 公式</button>
+    <button class="tab" data-tab="unit">✦ 単位換算</button>
+    <button class="tab" data-tab="hist">● 履歴</button>
+  </div>
+  <div class="ref-body hidden" id="pane-hist">
+    <div class="hlist" id="hlist"></div>
+    <button class="chip ghost" id="hclear">履歴をすべて消す</button>
+  </div>
+  <div class="ref-body" id="pane-formula"></div>
+  <div class="ref-body hidden" id="pane-unit">
+    <div class="ucats" id="ucats"></div>
+    <div class="urow">
+      <input id="uval" class="uin" type="text" inputmode="decimal" value="1" aria-label="換算する値">
+      <select id="ufrom" class="usel" aria-label="換算元の単位"></select>
+    </div>
+    <button class="chip ghost" id="useAns">電卓の答えを使う</button>
+    <div class="utable" id="utable"></div>
+    <div class="note">行をクリックすると、その値を電卓に入力します</div>
+  </div>
+</aside>
+</div>
+
+<script>
+// ===================== キー定義 =====================
+const KEYS = [
+  [{l:'DEG',a:'mode'},{l:'sin',v:'sin('},{l:'cos',v:'cos('},{l:'tan',v:'tan('},{l:'AC',a:'clear'},{l:'⌫',a:'back'}],
+  [{l:'sin⁻¹',v:'asin(',d:'sin⁻¹('},{l:'cos⁻¹',v:'acos(',d:'cos⁻¹('},{l:'tan⁻¹',v:'atan(',d:'tan⁻¹('},{l:'(',v:'('},{l:')',v:')'},{l:'÷',v:'/'}],
+  [{l:'x³',v:'^3',d:'³'},{l:'∛',v:'cbrt(',d:'∛('},{l:'eˣ',v:'e^(',d:'e^('},{l:'10ˣ',v:'10^(',d:'10^('},{l:'1/x',v:'^(-1)',d:'⁻¹'},{l:'%',v:'%'}],
+  [{l:'ln',v:'ln('},{l:'log',v:'log('},{l:'7'},{l:'8'},{l:'9'},{l:'×',v:'*'}],
+  [{l:'√',v:'sqrt(',d:'√('},{l:'x²',v:'^2',d:'²'},{l:'4'},{l:'5'},{l:'6'},{l:'−',v:'-'}],
+  [{l:'xʸ',v:'^'},{l:'n!',v:'!'},{l:'1'},{l:'2'},{l:'3'},{l:'+',v:'+'}],
+  [{l:'π',v:'pi'},{l:'e',v:'e'},{l:'0'},{l:'.'},{l:'Ans',v:'Ans'},{l:'=',a:'eq'}],
+];
+
+// ===================== 形 =====================
+// 角を丸めた星（ストロークに頼らず形そのものを丸める → 半透明でも縁が重ならない）
+function starPath() {
+  const cx = 50, cy = 54, R = 50, r = 26;
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const ang = -Math.PI / 2 + i * Math.PI / 5;
+    const rad = i % 2 ? r : R;
+    pts.push([cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)]);
+  }
+  const f = n => n.toFixed(2);
+  let d = '';
+  pts.forEach((P, i) => {
+    const A = pts[(i + 9) % 10], B = pts[(i + 1) % 10];
+    const round = i % 2 ? 4 : 8;
+    const toward = (Q) => { const dx = Q[0] - P[0], dy = Q[1] - P[1], L = Math.hypot(dx, dy); return [P[0] + dx * round / L, P[1] + dy * round / L]; };
+    const p1 = toward(A), p2 = toward(B);
+    d += (i ? 'L' : 'M') + f(p1[0]) + ' ' + f(p1[1]) + 'Q' + f(P[0]) + ' ' + f(P[1]) + ' ' + f(p2[0]) + ' ' + f(p2[1]);
+  });
+  return d + 'Z';
+}
+const STAR = starPath();
+const CIRCLE = 'M5 50 A45 45 0 1 1 95 50 A45 45 0 1 1 5 50Z';
+
+// ===================== 配色 =====================
+// 水色の空に合う「コットンキャンディ」配色。色数をしぼり、役割で塗り分ける
+const PALETTE = {
+  num: { h: 200, h2: 215, s: 75 },   // 数字：アイスブルー
+  op:  { h: 232, h2: 250, s: 85 },   // 四則演算：ペリウィンクル
+  trig:{ h: 335, h2: 315, s: 85 },   // 三角関数：ローズピンク
+  fn:  { h: 282, h2: 300, s: 75 },   // べき・対数など：ライラック
+  cst: { h: 168, h2: 185, s: 65 },   // 定数・かっこ・モード：ミント
+  clr: { h: 6,   h2: 350, s: 90 },   // AC・⌫：コーラル
+  eq:  { h: 42,  h2: 28,  s: 100 },  // ＝：ハニーゴールド（差し色）
+};
+function keyRole(k) {
+  if (k.a === 'eq') return 'eq';
+  if (k.a === 'clear' || k.a === 'back') return 'clr';
+  if (k.a === 'mode') return 'cst';
+  if (/^[0-9.]$/.test(k.l)) return 'num';
+  if ('÷×−+'.includes(k.l)) return 'op';
+  if (['π', 'e', 'Ans', '(', ')'].includes(k.l)) return 'cst';
+  if (/^(sin|cos|tan)/.test(k.l)) return 'trig';
+  return 'fn';
+}
+const THEME_HUES = [335, 282, 232, 200, 168, 42];
+
+// ===================== ボタン生成 =====================
+const keysEl = document.getElementById('keys');
+const buttons = [];
+KEYS.forEach((row, r) => row.forEach((k, c) => {
+  const isStar = (r + c) % 2 === 0;              // 市松模様で星と丸を交互に
+  const { h: hue, h2, s } = PALETTE[keyRole(k)];   // 役割ごとに色分け
+  const glowC = `hsl(${hue},${s}%,72%)`, dark = `hsl(${hue},55%,30%)`;
+  const id = 'g' + r + '_' + c;
+  const path = isStar ? STAR : CIRCLE;
+  const gloss = isStar
+    ? 'translate(50 50) scale(.62) translate(-50 -58)'
+    : 'translate(50 50) scale(.7) translate(-50 -56)';
+  const b = document.createElement('button');
+  b.className = 'btn ' + (isStar ? 'star' : 'circle');
+  b.style.setProperty('--c', glowC);
+  b.style.setProperty('--cs', `hsla(${hue},${s}%,70%,.45)`);
+  b.style.setProperty('--dark', dark);
+  b.style.setProperty('--rot', isStar ? '36deg' : '0deg');
+  const lenCls = k.l.length >= 5 ? 'xs' : k.l.length >= 3 ? 's' : '';
+  b.innerHTML = `
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <linearGradient id="${id}" x1="0" y1="0" x2="0.35" y2="1">
+          <stop offset="0" stop-color="hsl(${hue},${s}%,88%)" stop-opacity=".6"/>
+          <stop offset=".55" stop-color="hsl(${hue},${s}%,74%)" stop-opacity=".32"/>
+          <stop offset="1" stop-color="hsl(${h2},${s}%,68%)" stop-opacity=".55"/>
+        </linearGradient>
+        <radialGradient id="${id}b" cx=".5" cy=".9" r=".55">
+          <stop offset="0" stop-color="hsl(${h2},${s}%,90%)" stop-opacity=".75"/>
+          <stop offset="1" stop-color="hsl(${h2},${s}%,72%)" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+          <stop offset=".5" stop-color="hsl(${hue},${s}%,88%)" stop-opacity=".55"/>
+          <stop offset="1" stop-color="hsl(${h2},${s}%,82%)" stop-opacity=".9"/>
+        </linearGradient>
+        <linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".7"/>
+          <stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="${path}" fill="url(#${id})"/>
+      <path d="${path}" fill="url(#${id}b)"/>
+      <path d="${path}" fill="url(#${id}h)" transform="${gloss}"/>
+      <path d="${path}" fill="none" stroke="url(#${id}e)" stroke-width="2.2" stroke-linejoin="round"/>
+      <ellipse cx="${isStar ? 44 : 30}" cy="${isStar ? 24 : 22}" rx="${isStar ? 3.5 : 7}" ry="${isStar ? 2.2 : 4}" fill="#fff" opacity=".9" transform="rotate(-35 ${isStar ? 44 : 30} ${isStar ? 24 : 22})"/>
+    </svg>
+    <span class="lbl ${lenCls}">${k.l}</span>`;
+  b.setAttribute('aria-label', k.l);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); press(k, b); });
+  keysEl.appendChild(b);
+  buttons.push({ k, b, hue });
+}));
+
+// ===================== 透けて見える光の玉 =====================
+[[330, 12, 18, 260], [258, 78, 22, 300], [195, 20, 70, 240], [320, 85, 75, 280], [270, 45, 45, 220]].forEach(([h, x, y, s], i) => {
+  const o = document.createElement('div');
+  o.className = 'orb';
+  Object.assign(o.style, {
+    left: `calc(${x}vw - ${s / 2}px)`, top: `calc(${y}vh - ${s / 2}px)`, width: s + 'px', height: s + 'px',
+    background: `radial-gradient(circle, hsl(${h},100%,70%), hsl(${h},100%,60%,0) 70%)`,
+  });
+  o.style.setProperty('--t', (9 + i * 2) + 's');
+  o.style.setProperty('--dx', (i % 2 ? -1 : 1) * (60 + i * 20) + 'px');
+  o.style.setProperty('--dy', (i % 3 ? 1 : -1) * (50 + i * 15) + 'px');
+  document.body.prepend(o);
+});
+
+// ===================== 背景のきらめき =====================
+for (let i = 0; i < 50; i++) {
+  const s = document.createElement('div');
+  s.className = 'twinkle';
+  s.style.left = Math.random() * 100 + 'vw';
+  s.style.top = Math.random() * 100 + 'vh';
+  s.style.animationDelay = (Math.random() * 3) + 's';
+  s.style.animationDuration = (2 + Math.random() * 3) + 's';
+  document.body.appendChild(s);
+}
+
+// ===================== 状態 =====================
+let pieces = [];       // {v: 内部表現, d: 表示}
+let deg = true;
+let ans = 0;
+let justEvaluated = false;
+const exprEl = document.getElementById('expr');
+const resultEl = document.getElementById('result');
+const modeEl = document.getElementById('mode');
+const displayEl = document.getElementById('display');
+
+const DISP = { '*': '×', '/': '÷', '-': '−', 'pi': 'π' };
+
+// ===================== 保存（設定・Ans・履歴はページを閉じても残る） =====================
+const STORE_KEY = 'zen-calc-v1';
+let calcHistory = [];
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ deg, ans, calcHistory })); } catch {}
+}
+(function loadState() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch {}
+  if (typeof s.deg === 'boolean') deg = s.deg;
+  if (typeof s.ans === 'number' && isFinite(s.ans)) ans = s.ans;
+  if (Array.isArray(s.calcHistory)) calcHistory = s.calcHistory.filter(h => h && Array.isArray(h.p) && isFinite(h.r)).slice(0, 100);
+  const m = buttons.find(x => x.k.a === 'mode');
+  m.k.l = deg ? 'DEG' : 'RAD';
+  m.b.querySelector('.lbl').textContent = m.k.l;
+  modeEl.textContent = m.k.l;
+})();
+
+// 表示用：整数部分を3桁ごとに区切る
+function fmtDisp(v) {
+  const s = fmt(v);
+  if (s.includes('e')) return s;
+  const [i, d] = s.split('.');
+  return i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d ? '.' + d : '');
+}
+
+// 動きを減らす設定（OSの「視差効果を減らす」）を尊重する
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function render() {
+  exprEl.textContent = pieces.map(p => p.d).join('');
+  exprEl.scrollLeft = exprEl.scrollWidth;
+  if (!justEvaluated) {
+    if (pieces.length === 0) { resultEl.textContent = '0'; resultEl.classList.remove('preview'); return; }
+    try {
+      const v = evaluate(pieces.map(p => p.v).join(''));
+      resultEl.textContent = isFinite(v) ? '= ' + fmtDisp(v) : '';
+    } catch { resultEl.textContent = ''; }
+    resultEl.classList.add('preview');
+  }
+}
+
+function press(k, btn) {
+  glow(btn);
+  if (k.a === 'mode') {
+    deg = !deg;
+    k.l = deg ? 'DEG' : 'RAD';
+    btn.querySelector('.lbl').textContent = k.l;
+    modeEl.textContent = k.l;
+    flyText(k.l, btn);
+    saveState();
+    render();
+    return;
+  }
+  if (k.a === 'clear') {
+    pieces = []; justEvaluated = false;
+    flyText('✧', btn);
+    explodeDisplay('✦♥✦♥');
+    render(); return;
+  }
+  if (k.a === 'back') {
+    if (justEvaluated) { justEvaluated = false; resultEl.classList.add('preview'); }
+    pieces.pop(); flyText('⌫', btn); render(); return;
+  }
+  if (k.a === 'eq') { equals(btn); return; }
+
+  const v = k.v ?? k.l;
+  const d = k.d ?? DISP[v] ?? v;
+  if (justEvaluated) {
+    pieces = /^[+\-*/^!%]/.test(v) ? [{ v: 'Ans', d: 'Ans' }] : [];
+    justEvaluated = false;
+  }
+  pieces.push({ v, d });
+  flyText(k.l, btn);
+  render();
+}
+
+function equals(btn) {
+  if (!pieces.length) { flyText('=', btn); return; }
+  let text;
+  try {
+    const v = evaluate(pieces.map(p => p.v).join(''));
+    if (!isFinite(v)) throw new Error('math');
+    ans = v; text = fmtDisp(v);
+    const e = pieces.map(p => p.d).join('');
+    if (calcHistory[0]?.e !== e || calcHistory[0]?.r !== v) {
+      calcHistory.unshift({ e, p: pieces.map(p => ({ ...p })), r: v });
+      calcHistory.length = Math.min(calcHistory.length, 100);
+    }
+    saveState();
+    if (typeof renderHistory === 'function') renderHistory();
+  } catch { text = 'エラー'; }
+  justEvaluated = true;
+  resultEl.classList.remove('preview');
+  resultEl.textContent = text;
+  resultEl.classList.remove('pop'); void resultEl.offsetWidth; resultEl.classList.add('pop');
+  displayEl.classList.remove('flash'); void displayEl.offsetWidth; displayEl.classList.add('flash');
+  flyText('=', btn);
+  explodeDisplay(text);
+}
+
+// ===================== 演出 =====================
+function glow(btn) {
+  btn.classList.remove('glow'); void btn.offsetWidth; btn.classList.add('glow');
+  const ring = document.createElement('span');
+  ring.className = 'ring';
+  btn.appendChild(ring);
+  setTimeout(() => ring.remove(), 650);
+}
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const SPARKS = ['✦', '♥', '✧', '★', '♡', '•'];
+
+function flyText(text, btn) {
+  if (reduceMotion.matches) return;
+  const br = btn.getBoundingClientRect();
+  const dr = exprEl.getBoundingClientRect();
+  const hue = buttons.find(x => x.b === btn)?.hue ?? 300;
+  const x0 = br.left + br.width / 2, y0 = br.top + br.height / 2;
+  const x1 = dr.right - 20, y1 = dr.top + dr.height / 2;
+
+  // 押した文字がくるくる弧を描いてディスプレイへ
+  const el = document.createElement('div');
+  el.className = 'fly';
+  el.textContent = text;
+  el.style.color = `hsl(${hue},100%,72%)`;
+  document.body.appendChild(el);
+  const mx = (x0 + x1) / 2 + rand(-120, 120), my = Math.min(y0, y1) - rand(40, 120);
+  const spin = rand(-360, 360);
+  el.animate([
+    { transform: `translate(${x0}px,${y0}px) translate(-50%,-50%) scale(.6) rotate(0deg)`, opacity: 0 },
+    { transform: `translate(${x0}px,${y0 - 30}px) translate(-50%,-50%) scale(1.6) rotate(${spin * .2}deg)`, opacity: 1, offset: .15 },
+    { transform: `translate(${mx}px,${my}px) translate(-50%,-50%) scale(1.3) rotate(${spin * .7}deg)`, opacity: 1, offset: .6 },
+    { transform: `translate(${x1}px,${y1}px) translate(-50%,-50%) scale(.4) rotate(${spin}deg)`, opacity: 0 }
+  ], { duration: 850, easing: 'cubic-bezier(.3,.1,.3,1)' }).onfinish = () => el.remove();
+
+  // 周りに星とハートのかけらが弾ける
+  for (let i = 0; i < 10; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    s.textContent = SPARKS[i % SPARKS.length];
+    s.style.color = i % 3 === 0 ? '#fff' : `hsl(${(hue + rand(-20, 20) + 360) % 360},100%,80%)`;
+    s.style.fontSize = rand(10, 20) + 'px';
+    document.body.appendChild(s);
+    const a = (i / 10) * Math.PI * 2 + rand(-.3, .3), dist = rand(40, 90);
+    s.animate([
+      { transform: `translate(${x0}px,${y0}px) translate(-50%,-50%) scale(.3)`, opacity: 1 },
+      { transform: `translate(${x0 + Math.cos(a) * dist}px,${y0 + Math.sin(a) * dist}px) translate(-50%,-50%) scale(1) rotate(${rand(-180,180)}deg)`, opacity: 1, offset: .6 },
+      { transform: `translate(${x0 + Math.cos(a) * dist * 1.2}px,${y0 + Math.sin(a) * dist * 1.2 + 30}px) translate(-50%,-50%) scale(.2)`, opacity: 0 }
+    ], { duration: rand(600, 900), easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = () => s.remove();
+  }
+}
+
+function explodeDisplay(text) {
+  if (reduceMotion.matches) return;
+  const rr = resultEl.getBoundingClientRect();
+  const chars = [...String(text).slice(0, 16)];
+  const cx = rr.right - 60, cy = rr.top + rr.height / 2;
+  const items = chars.concat(Array.from({ length: 16 }, (_, i) => SPARKS[i % SPARKS.length]));
+  items.forEach((ch, i) => {
+    const el = document.createElement('div');
+    const isChar = i < chars.length;
+    el.className = isChar ? 'fly' : 'spark';
+    el.textContent = ch;
+    const hue = THEME_HUES[i % THEME_HUES.length];
+    el.style.color = `hsl(${hue},100%,72%)`;
+    if (!isChar) el.style.fontSize = rand(14, 26) + 'px';
+    document.body.appendChild(el);
+    const a = rand(0, Math.PI * 2), dist = rand(80, 220);
+    const x0 = isChar ? rr.right - (chars.length - i) * 20 : cx, y0 = cy;
+    el.animate([
+      { transform: `translate(${x0}px,${y0}px) translate(-50%,-50%) scale(.5)`, opacity: 1 },
+      { transform: `translate(${x0 + Math.cos(a) * dist}px,${y0 + Math.sin(a) * dist}px) translate(-50%,-50%) scale(1.4) rotate(${rand(-360,360)}deg)`, opacity: 1, offset: .55 },
+      { transform: `translate(${x0 + Math.cos(a) * dist * 1.3}px,${y0 + Math.sin(a) * dist * 1.3 + 80}px) translate(-50%,-50%) scale(.3)`, opacity: 0 }
+    ], { duration: rand(1000, 1500), easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => el.remove();
+  });
+}
+
+// ===================== 計算エンジン（自前パーサ） =====================
+const WORDS = ['asin', 'acos', 'atan', 'sin', 'cos', 'tan', 'ln', 'log', 'sqrt', 'cbrt', 'abs', 'pi', 'Ans', 'e'];
+const FUNCS = new Set(['asin', 'acos', 'atan', 'sin', 'cos', 'tan', 'ln', 'log', 'sqrt', 'cbrt', 'abs']);
+
+function tokenize(s) {
+  const t = [];
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/[\d.]/.test(ch)) {
+      let j = i; while (j < s.length && /[\d.]/.test(s[j])) j++;
+      const numStr = s.slice(i, j);
+      if ((numStr.match(/\./g) || []).length > 1 || numStr === '.') throw new Error('num');
+      t.push({ t: 'num', v: parseFloat(numStr) }); i = j; continue;
+    }
+    if ('+-*/^()!%'.includes(ch)) { t.push({ t: ch }); i++; continue; }
+    const w = WORDS.find(w => s.startsWith(w, i));
+    if (!w) throw new Error('tok');
+    if (FUNCS.has(w)) t.push({ t: 'fn', v: w });
+    else t.push({ t: 'num', v: w === 'pi' ? Math.PI : w === 'e' ? Math.E : ans });
+    i += w.length;
+  }
+  return t;
+}
+
+const toR = x => deg ? x * Math.PI / 180 : x;
+const fromR = x => deg ? x * 180 / Math.PI : x;
+const snap = x => Math.abs(x) < 1e-12 ? 0 : x;
+const FN = {
+  sin: x => snap(Math.sin(toR(x))),
+  cos: x => snap(Math.cos(toR(x))),
+  tan: x => {
+    if (deg && Math.abs(((x % 180) + 180) % 180 - 90) < 1e-12) return NaN;
+    return snap(Math.tan(toR(x)));
+  },
+  asin: x => fromR(Math.asin(x)), acos: x => fromR(Math.acos(x)), atan: x => fromR(Math.atan(x)),
+  ln: Math.log, log: Math.log10, sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs,
+};
+
+function gamma(z) {
+  if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * gamma(1 - z));
+  const g = 7, p = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
+    -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  z -= 1; let x = p[0];
+  for (let i = 1; i < g + 2; i++) x += p[i] / (z + i);
+  const t = z + g + 0.5;
+  return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * x;
+}
+function fact(n) {
+  if (Number.isInteger(n)) {
+    if (n < 0) return NaN;
+    if (n > 170) return Infinity;
+    let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
+  }
+  return gamma(n + 1);
+}
+
+function evaluate(src) {
+  const tk = tokenize(src);
+  let p = 0;
+  const peek = () => tk[p]?.t;
+  const next = () => tk[p++];
+  const startsPrimary = () => ['num', 'fn', '('].includes(peek());
+
+  function expr() {
+    let v = term();
+    while (peek() === '+' || peek() === '-') { const o = next().t; const r = term(); v = o === '+' ? v + r : v - r; }
+    return v;
+  }
+  function term() {
+    let v = unary();
+    for (;;) {
+      if (peek() === '*') { next(); v *= unary(); }
+      else if (peek() === '/') { next(); v /= unary(); }
+      else if (startsPrimary()) v *= unary();     // 暗黙の掛け算 2π, 3(4) など
+      else break;
+    }
+    return v;
+  }
+  function unary() {
+    if (peek() === '-') { next(); return -unary(); }
+    if (peek() === '+') { next(); return unary(); }
+    return power();
+  }
+  function power() {
+    const b = postfix();
+    if (peek() === '^') { next(); return Math.pow(b, unary()); }
+    return b;
+  }
+  function postfix() {
+    let v = primary();
+    while (peek() === '!' || peek() === '%') v = next().t === '!' ? fact(v) : v / 100;
+    return v;
+  }
+  function closeParen() { if (peek() === ')') next(); else if (p < tk.length) throw new Error('paren'); }
+  function primary() {
+    const tok = next();
+    if (!tok) throw new Error('end');
+    if (tok.t === 'num') return tok.v;
+    if (tok.t === '(') { const v = expr(); closeParen(); return v; }
+    if (tok.t === 'fn') {
+      if (next()?.t !== '(') throw new Error('fn');
+      const v = expr(); closeParen(); return FN[tok.v](v);
+    }
+    throw new Error('syntax');
+  }
+  const v = expr();
+  if (p < tk.length) throw new Error('trailing');
+  return v;
+}
+
+function fmt(v) {
+  if (Object.is(v, -0)) v = 0;
+  const a = Math.abs(v);
+  if (a !== 0 && (a >= 1e15 || a < 1e-9)) {
+    return v.toExponential(9).replace(/\.?0+e/, 'e').replace('e+', 'e');
+  }
+  return String(parseFloat(v.toPrecision(12)));
+}
+
+// ===================== 参照欄：電卓への入力 =====================
+function insertValue(x, srcEl) {
+  if (!isFinite(x)) return;
+  const s = fmt(x);
+  const m = s.match(/^(-?[\d.]+)e(-?\d+)$/);
+  const v = m ? `(${m[1]}*10^(${m[2]}))` : `(${s})`;   // かっこで包んで前後の数字とくっつかないように
+  if (justEvaluated) { pieces = []; justEvaluated = false; }
+  // 直前が数や「)」なら、くっついて見えないよう × をはさむ
+  const last = pieces[pieces.length - 1];
+  if (last && !/[+\-*/^(]$/.test(last.v)) pieces.push({ v: '*', d: '×' });
+  pieces.push({ v, d: x < 0 ? `(${s.replace('-', '−')})` : s });
+  flyText(s, srcEl);
+  render();
+}
+function currentValue() {
+  if (justEvaluated) return ans;
+  try { const v = evaluate(pieces.map(p => p.v).join('')); if (isFinite(v)) return v; } catch {}
+  return ans;
+}
+// 入力欄では 2pi や sqrt(2) のような式も使える
+function readNum(str) {
+  const s = String(str).trim().replace(/π/g, 'pi').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/,/g, '');
+  if (!s) return NaN;
+  const m = s.match(/^(-?[\d.]+)e([+-]?\d+)$/i);
+  if (m) return parseFloat(s);
+  try { return evaluate(s); } catch { return NaN; }
+}
+
+// ===================== 公式 =====================
+const G = 9.80665, C_LIGHT = 299792458;
+const FORMULAS = [
+  { group: '図形', items: [
+    { n: '円の面積', e: 'S = πr²', v: ['r'], f: ({ r }) => Math.PI * r * r },
+    { n: '円周の長さ', e: 'L = 2πr', v: ['r'], f: ({ r }) => 2 * Math.PI * r },
+    { n: 'おうぎ形の面積', e: 'S = πr² × θ/360', v: ['r', 'θ(度)'], f: (o) => Math.PI * o.r ** 2 * o['θ(度)'] / 360 },
+    { n: '三角形の面積', e: 'S = ½ah', v: ['a', 'h'], f: ({ a, h }) => a * h / 2 },
+    { n: '台形の面積', e: 'S = ½(a+b)h', v: ['a', 'b', 'h'], f: ({ a, b, h }) => (a + b) * h / 2 },
+    { n: '三平方の定理', e: 'c = √(a²+b²)', v: ['a', 'b'], f: ({ a, b }) => Math.hypot(a, b) },
+    { n: '球の体積', e: 'V = ⁴⁄₃πr³', v: ['r'], f: ({ r }) => 4 / 3 * Math.PI * r ** 3 },
+    { n: '球の表面積', e: 'S = 4πr²', v: ['r'], f: ({ r }) => 4 * Math.PI * r * r },
+    { n: '円柱の体積', e: 'V = πr²h', v: ['r', 'h'], f: ({ r, h }) => Math.PI * r * r * h },
+    { n: '円すいの体積', e: 'V = ⅓πr²h', v: ['r', 'h'], f: ({ r, h }) => Math.PI * r * r * h / 3 },
+  ]},
+  { group: '代数・三角', items: [
+    { n: '二次方程式の解', e: 'x = (−b ± √(b²−4ac)) / 2a', v: ['a', 'b', 'c'], f: ({ a, b, c }) => {
+        if (a === 0) return [{ l: 'x', v: -c / b }];
+        const D = b * b - 4 * a * c;
+        if (D < 0) {
+          const re = -b / (2 * a), im = Math.sqrt(-D) / (2 * Math.abs(a));
+          return { text: `虚数解  x = ${fmt(re)} ± ${fmt(im)}i` };
+        }
+        return [{ l: 'x₁', v: (-b + Math.sqrt(D)) / (2 * a) }, { l: 'x₂', v: (-b - Math.sqrt(D)) / (2 * a) }];
+      } },
+    { n: '余弦定理', e: 'c = √(a²+b²−2ab·cosC)', v: ['a', 'b', 'C(度)'], f: (o) => Math.sqrt(o.a ** 2 + o.b ** 2 - 2 * o.a * o.b * Math.cos(o['C(度)'] * Math.PI / 180)) },
+    { n: '2点間の距離', e: 'd = √((x₂−x₁)²+(y₂−y₁)²)', v: ['x₁', 'y₁', 'x₂', 'y₂'], f: (o) => Math.hypot(o['x₂'] - o['x₁'], o['y₂'] - o['y₁']) },
+    { n: '底の変換', e: 'logₐb = ln b / ln a', v: ['a', 'b'], f: ({ a, b }) => Math.log(b) / Math.log(a) },
+    { n: '等差数列の和', e: 'Sₙ = n(a₁+aₙ) / 2', v: ['n', 'a₁', 'aₙ'], f: (o) => o.n * (o['a₁'] + o['aₙ']) / 2 },
+    { n: '等比数列の和', e: 'Sₙ = a(1−rⁿ) / (1−r)', v: ['a', 'r', 'n'], f: ({ a, r, n }) => r === 1 ? a * n : a * (1 - r ** n) / (1 - r) },
+    { n: '順列', e: 'ₙPᵣ = n! / (n−r)!', v: ['n', 'r'], f: ({ n, r }) => fact(n) / fact(n - r) },
+    { n: '組合せ', e: 'ₙCᵣ = n! / (r!(n−r)!)', v: ['n', 'r'], f: ({ n, r }) => Math.round(fact(n) / (fact(r) * fact(n - r))) },
+  ]},
+  { group: '物理', items: [
+    { n: '速さ', e: 'v = d / t', v: ['d', 't'], f: ({ d, t }) => d / t },
+    { n: '運動方程式', e: 'F = ma', v: ['m', 'a'], f: ({ m, a }) => m * a },
+    { n: '運動エネルギー', e: 'K = ½mv²', v: ['m', 'v'], f: ({ m, v }) => m * v * v / 2 },
+    { n: '位置エネルギー', e: 'U = mgh', v: ['m', 'h'], f: ({ m, h }) => m * G * h, note: 'g = 9.80665 m/s²' },
+    { n: '自由落下の距離', e: 'y = ½gt²', v: ['t'], f: ({ t }) => G * t * t / 2, note: 'g = 9.80665 m/s²' },
+    { n: 'オームの法則', e: 'V = IR', v: ['I', 'R'], f: ({ I, R }) => I * R },
+    { n: '電力', e: 'P = VI', v: ['V', 'I'], f: ({ V, I }) => V * I },
+    { n: '質量とエネルギー', e: 'E = mc²', v: ['m'], f: ({ m }) => m * C_LIGHT ** 2, note: 'c = 299 792 458 m/s' },
+  ]},
+  { group: 'くらし', items: [
+    { n: 'BMI', e: 'BMI = 体重 / 身長²', v: ['体重kg', '身長cm'], f: (o) => o['体重kg'] / (o['身長cm'] / 100) ** 2 },
+    { n: '複利', e: 'A = P(1 + r)ⁿ', v: ['P', 'r(%)', 'n'], f: (o) => o.P * (1 + o['r(%)'] / 100) ** o.n },
+    { n: '割合', e: '比べる量 = もとの量 × 割合', v: ['もとの量', '割合(%)'], f: (o) => o['もとの量'] * o['割合(%)'] / 100 },
+    { n: '税込価格', e: '税込 = 税抜 × (1 + 税率)', v: ['税抜', '税率(%)'], f: (o) => o['税抜'] * (1 + o['税率(%)'] / 100) },
+  ]},
+];
+const IDENTITIES = [
+  { group: '覚えておきたい公式', html: `
+    <b>三角関数</b><br>
+    sin²θ + cos²θ = 1　/　tanθ = sinθ / cosθ<br>
+    sin(α±β) = sinα cosβ ± cosα sinβ<br>
+    cos(α±β) = cosα cosβ ∓ sinα sinβ<br>
+    sin2θ = 2 sinθ cosθ　/　cos2θ = 1 − 2sin²θ<br>
+    正弦定理 a/sinA = b/sinB = c/sinC = 2R<br>
+    <b>指数・対数</b><br>
+    aᵐ·aⁿ = aᵐ⁺ⁿ　/　(aᵐ)ⁿ = aᵐⁿ<br>
+    log(MN) = log M + log N<br>
+    log(M/N) = log M − log N　/　log Mⁿ = n log M<br>
+    <b>展開・因数分解</b><br>
+    (a+b)² = a² + 2ab + b²<br>
+    (a+b)(a−b) = a² − b²<br>
+    a³ ± b³ = (a ± b)(a² ∓ ab + b²)` },
+];
+const CONSTS = [
+  ['π', Math.PI], ['e', Math.E], ['黄金比 φ', (1 + Math.sqrt(5)) / 2], ['√2', Math.SQRT2],
+  ['光速 c', C_LIGHT], ['重力加速度 g', G], ['アボガドロ数', 6.02214076e23], ['気体定数 R', 8.314462618],
+  ['ボルツマン k', 1.380649e-23], ['プランク h', 6.62607015e-34], ['電気素量 e', 1.602176634e-19], ['万有引力 G', 6.6743e-11],
+];
+
+const fpane = document.getElementById('pane-formula');
+function el(tag, cls, html) { const x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; }
+
+FORMULAS.forEach(g => {
+  fpane.appendChild(el('div', 'group', '♥ ' + g.group));
+  g.items.forEach(fm => {
+    const card = el('div', 'fcard');
+    const head = el('div', 'fhead', `<span class="fname">${fm.n}</span><span class="fexpr">${fm.e}</span>`);
+    const body = el('div', 'fbody');
+    const vars = el('div', 'fvars');
+    const inputs = {};
+    fm.v.forEach(name => {
+      const lab = el('label', null, name + ' =');
+      const inp = el('input', 'fin');
+      inp.type = 'text'; inp.inputMode = 'decimal'; inp.placeholder = '0';
+      inp.addEventListener('input', update);
+      inputs[name] = inp; lab.appendChild(inp); vars.appendChild(lab);
+    });
+    const res = el('div', 'fres');
+    body.append(vars, res);
+    if (fm.note) body.appendChild(el('div', 'fnote', fm.note));
+    function update() {
+      const o = {};
+      for (const k of fm.v) { o[k] = readNum(inputs[k].value); if (!isFinite(o[k])) { res.innerHTML = '<span class="fnote">値を入れると計算します</span>'; return; } }
+      let r = fm.f(o);
+      res.innerHTML = '';
+      if (r && r.text) { res.textContent = r.text; return; }
+      if (!Array.isArray(r)) r = [{ l: '=', v: r }];
+      r.forEach(({ l, v }) => {
+        if (!isFinite(v)) { res.appendChild(el('span', 'fnote', `${l} 計算できません`)); return; }
+        const chip = el('button', 'chip on', `${l === '=' ? '=' : l + ' ='} ${fmt(v)}　→電卓へ`);
+        chip.title = '電卓に入力';
+        chip.addEventListener('click', () => insertValue(v, chip));
+        res.appendChild(chip);
+      });
+    }
+    head.addEventListener('click', () => {
+      card.classList.toggle('open');
+      if (card.classList.contains('open')) { update(); inputs[fm.v[0]].focus(); }
+    });
+    card.append(head, body);
+    fpane.appendChild(card);
+  });
+});
+fpane.appendChild(el('div', 'group', '✦ 定数（クリックで電卓へ）'));
+const cbox = el('div', 'consts');
+CONSTS.forEach(([n, v]) => {
+  const chip = el('button', 'chip', n);
+  chip.title = fmt(v);
+  chip.addEventListener('click', () => insertValue(v, chip));
+  cbox.appendChild(chip);
+});
+fpane.appendChild(cbox);
+IDENTITIES.forEach(x => { fpane.appendChild(el('div', 'group', '♥ ' + x.group)); fpane.appendChild(el('div', 'ident', x.html)); });
+
+// ===================== 単位換算 =====================
+const UNITS = {
+  '長さ': [['mm', 1e-3], ['cm', 1e-2], ['m', 1], ['km', 1e3], ['インチ', 0.0254], ['フィート', 0.3048], ['ヤード', 0.9144], ['マイル', 1609.344], ['海里', 1852], ['尺', 10 / 33], ['光年', 9.4607304725808e15]],
+  '重さ': [['mg', 1e-6], ['g', 1e-3], ['kg', 1], ['t', 1e3], ['オンス', 0.028349523125], ['ポンド', 0.45359237], ['カラット', 2e-4], ['貫', 3.75]],
+  '面積': [['cm²', 1e-4], ['m²', 1], ['a (アール)', 100], ['ha', 1e4], ['km²', 1e6], ['坪', 400 / 121], ['ft²', 0.09290304], ['エーカー', 4046.8564224]],
+  '体積': [['mL (cc)', 1e-6], ['L', 1e-3], ['m³', 1], ['小さじ', 5e-6], ['大さじ', 15e-6], ['カップ', 2e-4], ['合', 1.8039e-4], ['升', 1.8039e-3], ['米ガロン', 3.785411784e-3]],
+  '温度': [['℃', 'C'], ['℉', 'F'], ['K', 'K']],
+  '速さ': [['m/s', 1], ['km/h', 1 / 3.6], ['mph', 0.44704], ['ノット', 1852 / 3600], ['マッハ (15℃)', 340.29]],
+  '時間': [['ミリ秒', 1e-3], ['秒', 1], ['分', 60], ['時間', 3600], ['日', 86400], ['週', 604800], ['年 (365日)', 31536000]],
+  'データ': [['bit', 1 / 8], ['B', 1], ['KB', 1e3], ['MB', 1e6], ['GB', 1e9], ['TB', 1e12], ['KiB', 1024], ['MiB', 1024 ** 2], ['GiB', 1024 ** 3]],
+  '角度': [['度 (°)', Math.PI / 180], ['ラジアン', 1], ['グラジアン', Math.PI / 200], ['回転', 2 * Math.PI]],
+  '圧力': [['Pa', 1], ['hPa', 100], ['kPa', 1e3], ['bar', 1e5], ['気圧 (atm)', 101325], ['mmHg', 133.322387415], ['psi', 6894.757293168]],
+  'エネルギー': [['J', 1], ['kJ', 1e3], ['cal', 4.184], ['kcal', 4184], ['Wh', 3600], ['kWh', 3.6e6], ['eV', 1.602176634e-19]],
+};
+const toK = { C: x => x + 273.15, F: x => (x - 32) * 5 / 9 + 273.15, K: x => x };
+const fromK = { C: x => x - 273.15, F: x => (x - 273.15) * 9 / 5 + 32, K: x => x };
+
+let ucat = '長さ';
+const ucats = document.getElementById('ucats'), uval = document.getElementById('uval');
+const ufrom = document.getElementById('ufrom'), utable = document.getElementById('utable');
+Object.keys(UNITS).forEach(cat => {
+  const chip = el('button', 'chip' + (cat === ucat ? ' on' : ''), cat);
+  chip.addEventListener('click', () => {
+    ucat = cat;
+    ucats.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === chip));
+    fillFrom(); convert();
+  });
+  ucats.appendChild(chip);
+});
+function fillFrom() {
+  ufrom.innerHTML = '';
+  UNITS[ucat].forEach(([n], i) => ufrom.appendChild(new Option(n, i)));
+  const def = { '長さ': 2, '重さ': 2, '面積': 1, '体積': 1, '速さ': 1, '時間': 1, 'データ': 1, '角度': 0, '圧力': 0, 'エネルギー': 0 }[ucat] ?? 0;
+  ufrom.value = def;
+}
+function convert() {
+  const x = readNum(uval.value), list = UNITS[ucat], from = list[+ufrom.value];
+  utable.innerHTML = '';
+  if (!isFinite(x)) { utable.appendChild(el('div', 'note', '数値を入れてください')); return; }
+  const isTemp = ucat === '温度';
+  const base = isTemp ? toK[from[1]](x) : x * from[1];
+  list.forEach(([n, f], i) => {
+    const v = isTemp ? fromK[f](base) : base / f;
+    const row = el('div', 'urow2' + (i === +ufrom.value ? ' self' : ''), `<span class="uv">${fmt(v)}</span><span class="uu">${n}</span>`);
+    row.title = '電卓に入力';
+    row.addEventListener('click', () => insertValue(v, row));
+    utable.appendChild(row);
+  });
+}
+uval.addEventListener('input', convert);
+ufrom.addEventListener('change', convert);
+document.getElementById('useAns').addEventListener('click', e => { uval.value = fmt(currentValue()); convert(); flyText('Ans', e.currentTarget); });
+fillFrom(); convert();
+
+// タブ切り替え
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+  ['formula', 'unit', 'hist'].forEach(n => document.getElementById('pane-' + n).classList.toggle('hidden', t.dataset.tab !== n));
+}));
+
+// ===================== 履歴 =====================
+const hlist = document.getElementById('hlist');
+function renderHistory() {
+  hlist.innerHTML = '';
+  if (!calcHistory.length) { hlist.appendChild(el('div', 'note', 'まだ計算履歴はありません<br>「＝」を押すとここに残ります')); return; }
+  calcHistory.forEach(h => {
+    const row = el('div', 'hrow');
+    const txt = el('div', 'htxt');
+    txt.append(el('div', 'he'), el('div', 'hr'));
+    txt.firstChild.textContent = h.e;
+    txt.lastChild.textContent = '= ' + fmtDisp(h.r);
+    const back = el('button', 'chip', '式を戻す');
+    back.title = 'この式を電卓に戻して編集';
+    back.addEventListener('click', ev => {
+      ev.stopPropagation();
+      pieces = h.p.map(p => ({ ...p })); justEvaluated = false;
+      flyText('↺', back); render();
+    });
+    row.title = '答えを電卓に入力';
+    row.addEventListener('click', () => insertValue(h.r, row));
+    row.append(txt, back);
+    hlist.appendChild(row);
+  });
+}
+document.getElementById('hclear').addEventListener('click', e => {
+  if (!calcHistory.length || !confirm('計算履歴をすべて消しますか？')) return;
+  calcHistory = []; saveState(); renderHistory(); flyText('✧', e.currentTarget);
+});
+renderHistory();
+
+// ===================== 答えのコピー =====================
+const toast = el('div', 'toast');
+document.body.appendChild(toast);
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.remove('show'); void toast.offsetWidth; toast.classList.add('show');
+}
+async function copyResult() {
+  const text = fmt(currentValue());
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = el('textarea'); ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  showToast(`「${text}」をコピーしました`);
+}
+resultEl.addEventListener('click', copyResult);
+resultEl.title = 'クリックで答えをコピー';
+
+// ===================== キーボード =====================
+const KEYMAP = { '*': '×', '/': '÷', '-': '−', 'Enter': '=', '=': '=', 'Backspace': '⌫', 'Escape': 'AC', 'Delete': 'AC', '^': 'xʸ', '!': 'n!', 'p': 'π', 'e': 'e', 's': 'sin', 'c': 'cos', 't': 'tan', 'l': 'ln', 'r': '√' };
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input, select, textarea')) return;  // 参照欄に入力中は電卓を動かさない
+  if (e.ctrlKey || e.metaKey || e.altKey) {                                     // Ctrl+R などブラウザの操作はじゃましない
+    if ((e.key === 'c' || e.key === 'C') && !String(getSelection())) { e.preventDefault(); copyResult(); }
+    return;
+  }
+  const lbl = KEYMAP[e.key] ?? e.key;
+  const hit = buttons.find(x => x.k.l === lbl);
+  if (!hit) return;
+  e.preventDefault();
+  hit.b.classList.add('down');
+  setTimeout(() => hit.b.classList.remove('down'), 120);
+  press(hit.k, hit.b);
+});
+
+render();
+
+// ===================== ホーム画面に追加して、オフラインでも使えるように =====================
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
